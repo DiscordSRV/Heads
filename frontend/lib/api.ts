@@ -15,7 +15,7 @@ export const EXAMPLE_UUID = "b876ec32-e396-476b-a115-8438d83c67d4";
 export const EXAMPLE_FLOODGATE_UUID = "00000000-0000-0000-0009-01f64f65c7c3";
 export const STEVE_TEXTURE_ID = "9f954e93fe1640f47e916c26622eacf92fd4586371f5f07fd9a7ddedaf4";
 
-export type Family = "head" | "bust" | "body" | "skull" | "player" | "chibi" | "texture";
+export type Family = "head" | "bust" | "body" | "skull" | "player" | "chibi" | "mini" | "texture";
 export type Helmet = "none" | "overlay" | "helm";
 export type Side = "left" | "right";
 export type Projection = "oblique" | "isometric";
@@ -49,7 +49,7 @@ export const DEFAULT_OPTIONS: RenderOptions = {
 /** The width a render gets when the size is left out. */
 export function defaultSize(family: Family): number {
   if (family === "player") return DEFAULT_PLAYER_SIZE;
-  if (family === "chibi") return DEFAULT_CHIBI_SIZE;
+  if (family === "chibi" || family === "mini") return DEFAULT_CHIBI_SIZE;
   return DEFAULT_SIZE;
 }
 
@@ -77,6 +77,8 @@ export function routePath(o: RenderOptions): string {
       return o.side === "right" ? "player/right" : "player";
     case "chibi":
       return o.side === "right" ? "chibi/right" : "chibi";
+    case "mini":
+      return "mini";
     case "texture":
       return "texture";
   }

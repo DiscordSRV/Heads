@@ -111,6 +111,8 @@ public class Heads {
                     avatar("chibi/right", AvatarType.CHIBI_RIGHT);
                     avatar("chibi", AvatarType.CHIBI);
 
+                    avatar("mini", AvatarType.MINI);
+
                     avatar("texture", null);
                 });
             });

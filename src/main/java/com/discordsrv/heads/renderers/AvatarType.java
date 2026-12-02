@@ -27,13 +27,14 @@ public enum AvatarType {
     PLAYER,
     PLAYER_RIGHT,
     CHIBI,
-    CHIBI_RIGHT;
+    CHIBI_RIGHT,
+    MINI;
 
     /** Output width in px when the request doesn't give a size. Full players are tall and thin, so they get more. */
     public int defaultSize() {
         return switch (this) {
             case PLAYER, PLAYER_RIGHT -> 256;
-            case CHIBI, CHIBI_RIGHT -> 128;
+            case CHIBI, CHIBI_RIGHT, MINI -> 128;
             default -> Heads.DEFAULT_SIZE;
         };
     }
@@ -67,6 +68,7 @@ public enum AvatarType {
             case PLAYER_RIGHT               -> new PlayerRenderer(PlayerRenderer.RIGHT.with(yaw, pitch), slim);
             case CHIBI                      -> new PlayerRenderer(PlayerRenderer.LEFT.with(yaw, pitch), slim, Proportions.CHIBI);
             case CHIBI_RIGHT                -> new PlayerRenderer(PlayerRenderer.RIGHT.with(yaw, pitch), slim, Proportions.CHIBI);
+            case MINI                       -> new MiniRenderer(slim);
         };
     }
 

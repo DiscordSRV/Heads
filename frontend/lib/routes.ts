@@ -119,6 +119,14 @@ export const ROUTE_FAMILIES: RouteFamily[] = [
     ],
   },
   {
+    id: "mini",
+    title: "Mini",
+    description:
+      "A flat, pixel-art chibi with dark outlines: a big head over a small body, turned slightly toward the player's right side.",
+    syntax: "mini",
+    variants: [{ routes: ["mini"], caption: "Mini.", options: opts({ family: "mini" }) }],
+  },
+  {
     id: "texture",
     title: "Texture",
     description:

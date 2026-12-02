@@ -182,7 +182,7 @@ export default function Home() {
                   </td>
                   <td>
                     Width of the image in pixels, defaulting to <code>{DEFAULT_PLAYER_SIZE}</code> for <code>player</code>,{" "}
-                    <code>{DEFAULT_CHIBI_SIZE}</code> for <code>chibi</code> and <code>{DEFAULT_SIZE}</code> for everything else, and capped at <code>{MAX_SIZE}</code>.
+                    <code>{DEFAULT_CHIBI_SIZE}</code> for <code>chibi</code> and <code>mini</code>, and <code>{DEFAULT_SIZE}</code> for everything else, and capped at <code>{MAX_SIZE}</code>.
                     Non-square images keep their aspect ratio. For <code>texture</code>, it&apos;s rounded to the nearest
                     multiple of <code>64</code>.
                   </td>
@@ -206,7 +206,7 @@ export default function Home() {
             </li>
             <li>
               <strong>Slim skins.</strong> Alex-model skins get 3 px wide arms in <code>bust</code>, <code>body</code>,{" "}
-              <code>player</code> and <code>chibi</code>. The model comes from the player&apos;s profile, or is detected from the texture.
+              <code>player</code>, <code>chibi</code> and <code>mini</code>. The model comes from the player&apos;s profile, or is detected from the texture.
             </li>
             <li>
               <strong>Unknown players.</strong> Usernames, Java UUIDs and texture IDs that don&apos;t exist return{" "}

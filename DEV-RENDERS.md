@@ -36,6 +36,11 @@ The first two images should match.
 |:-----------------------------------------------------:|:---------------------------------------------------------------:|:-----------------------------------------------------------------:|
 | ![](http://localhost:7070/Scarsz/chibi/64)<br>`chibi` | ![](http://localhost:7070/Scarsz/chibi/left/64)<br>`chibi/left` | ![](http://localhost:7070/Scarsz/chibi/right/64)<br>`chibi/right` |
 
+## Mini
+| `mini`                                            |
+|:-------------------------------------------------:|
+| ![](http://localhost:7070/Scarsz/mini)<br>`mini` |
+
 ## Texture
 | `texture`                                 |
 |:-----------------------------------------:|
