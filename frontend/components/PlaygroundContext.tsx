@@ -30,7 +30,13 @@ export function PlaygroundProvider({ children }: { children: ReactNode }) {
   const [exampleTarget, setExampleTarget] = useState(EXAMPLE_TARGET);
 
   const open = useCallback((next: RenderOptions, nextTarget?: string) => {
-    setOptions({ ...next, yaw: next.yaw === null ? null : wrapYaw(next.yaw) });
+    // An oblique skull with angles renders as the isometric one, which the playground shows explicitly
+    const angledOblique = next.family === "skull" && next.projection === "oblique" && (next.yaw !== null || next.pitch !== null);
+    setOptions({
+      ...next,
+      projection: angledOblique ? "isometric" : next.projection,
+      yaw: next.yaw === null ? null : wrapYaw(next.yaw),
+    });
     if (nextTarget !== undefined) setTarget(nextTarget);
     document.getElementById(PLAYGROUND_ID)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);

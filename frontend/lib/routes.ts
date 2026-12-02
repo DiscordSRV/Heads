@@ -70,19 +70,19 @@ export const ROUTE_FAMILIES: RouteFamily[] = [
       "Supports camera angles.",
     ],
     variants: [
-      { routes: ["skull", "skull/left"], caption: "Oblique, left.", options: opts({ family: "skull", helm: false }) },
-      { routes: ["skull/right"], caption: "Oblique, right.", options: opts({ family: "skull", helm: false, side: "right" }) },
+      { routes: ["skull", "skull/left"], caption: "Oblique, left.", options: opts({ family: "skull", helmet: "none" }) },
+      { routes: ["skull/right"], caption: "Oblique, right.", options: opts({ family: "skull", helmet: "none", side: "right" }) },
       { routes: ["skull/helm", "skull/left/helm"], caption: "Oblique with helmet, left.", options: opts({ family: "skull" }) },
       { routes: ["skull/right/helm"], caption: "Oblique with helmet, right.", options: opts({ family: "skull", side: "right" }) },
       {
         routes: ["skull/isometric", "skull/isometric/left"],
         caption: "Isometric, left.",
-        options: opts({ family: "skull", helm: false, projection: "isometric" }),
+        options: opts({ family: "skull", helmet: "none", projection: "isometric" }),
       },
       {
         routes: ["skull/isometric/right"],
         caption: "Isometric, right.",
-        options: opts({ family: "skull", helm: false, projection: "isometric", side: "right" }),
+        options: opts({ family: "skull", helmet: "none", projection: "isometric", side: "right" }),
       },
       {
         routes: ["skull/isometric/helm", "skull/isometric/left/helm"],

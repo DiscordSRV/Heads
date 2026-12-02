@@ -22,10 +22,8 @@ export type Projection = "oblique" | "isometric";
 
 export interface RenderOptions {
   family: Family;
-  /** Helmet layer for head, bust and body. */
+  /** Helmet layer, for the types in helmetOptions. */
   helmet: Helmet;
-  /** Helmet layer for skull. */
-  helm: boolean;
   projection: Projection;
   side: Side;
   /** Path size segment; null leaves it out (64 px). */
@@ -38,7 +36,6 @@ export interface RenderOptions {
 export const DEFAULT_OPTIONS: RenderOptions = {
   family: "head",
   helmet: "helm",
-  helm: true,
   projection: "oblique",
   side: "left",
   size: null,
@@ -53,8 +50,25 @@ export function defaultSize(family: Family): number {
   return DEFAULT_SIZE;
 }
 
-export function supportsHelmet(family: Family): boolean {
-  return family === "head" || family === "bust" || family === "body";
+/** The helmet layers a type can render; empty if it has no choice. */
+export function helmetOptions(family: Family): Helmet[] {
+  switch (family) {
+    case "head":
+    case "bust":
+    case "body":
+      return ["none", "overlay", "helm"];
+    case "skull":
+      return ["none", "helm"];
+    default:
+      return [];
+  }
+}
+
+/** The helmet a type actually renders, mapping choices it doesn't have to the closest one it does. */
+export function effectiveHelmet(o: Pick<RenderOptions, "family" | "helmet">): Helmet {
+  const options = helmetOptions(o.family);
+  if (options.includes(o.helmet)) return o.helmet;
+  return o.helmet === "none" ? "none" : "helm";
 }
 
 export function supportsAngles(family: Family): boolean {
@@ -63,6 +77,8 @@ export function supportsAngles(family: Family): boolean {
 
 /** The route after the target, e.g. "skull/isometric/right/helm". */
 export function routePath(o: RenderOptions): string {
+  // The side only picks the default yaw, so a custom yaw makes it redundant
+  const right = o.side === "right" && o.yaw === null;
   switch (o.family) {
     case "head":
       return o.helmet === "none" ? "head" : o.helmet;
@@ -70,13 +86,13 @@ export function routePath(o: RenderOptions): string {
     case "body":
       return o.helmet === "none" ? o.family : `${o.family}/${o.helmet}`;
     case "skull":
-      return ["skull", o.projection === "isometric" && "isometric", o.side === "right" && "right", o.helm && "helm"]
+      return ["skull", o.projection === "isometric" && "isometric", right && "right", effectiveHelmet(o) === "helm" && "helm"]
         .filter(Boolean)
         .join("/");
     case "player":
-      return o.side === "right" ? "player/right" : "player";
+      return right ? "player/right" : "player";
     case "chibi":
-      return o.side === "right" ? "chibi/right" : "chibi";
+      return right ? "chibi/right" : "chibi";
     case "mini":
       return "mini";
     case "texture":

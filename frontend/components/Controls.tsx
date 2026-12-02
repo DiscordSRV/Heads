@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 
 export function Field({ label, hint, action, children }: { label: string; hint?: ReactNode; action?: ReactNode; children: ReactNode }) {
   return (
@@ -21,7 +21,8 @@ export function Segmented<T extends string>({
   onChange,
   label,
 }: {
-  value: T;
+  /** null selects nothing. */
+  value: T | null;
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
   label: string;
@@ -68,6 +69,7 @@ export function Slider({
   isDefault,
   onChange,
   onReset,
+  resetControl,
   hint,
 }: {
   label: string;
@@ -79,10 +81,16 @@ export function Slider({
   isDefault: boolean;
   onChange: (value: number) => void;
   onReset: () => void;
+  /** Replaces the reset button, for sliders with more than one default to return to. */
+  resetControl?: ReactNode;
   hint?: ReactNode;
 }) {
   const fill = ((value - min) / (max - min)) * 100;
   const clamp = (v: number) => Math.min(Math.max(v, min), max);
+  // While typing, the box shows exactly what was typed (so "3" on the way to "32" isn't
+  // rewritten); the clamped value is what's sent. Losing focus drops the draft so the box
+  // snaps to the clamped value.
+  const [draft, setDraft] = useState<string | null>(null);
   return (
     <Field
       label={label}
@@ -93,19 +101,23 @@ export function Slider({
             type="number"
             className={isDefault ? "is-default" : undefined}
             aria-label={`${label} value`}
-            value={Math.round(value * 100) / 100}
+            value={draft ?? Math.round(value * 100) / 100}
             min={min}
             max={max}
             step="any"
             onChange={(e) => {
+              setDraft(e.target.value);
               const v = e.target.valueAsNumber;
-              if (Number.isFinite(v)) onChange(clamp(v));
+              onChange(Number.isFinite(v) ? clamp(v) : min);
             }}
+            onBlur={() => setDraft(null)}
           />
           {unit}
-          <button type="button" className="button button-small" onClick={onReset} disabled={isDefault}>
-            {isDefault ? "Default" : "Reset"}
-          </button>
+          {resetControl ?? (
+            <button type="button" className="button button-small" onClick={onReset} disabled={isDefault}>
+              {isDefault ? "Default" : "Reset"}
+            </button>
+          )}
         </span>
       }
     >

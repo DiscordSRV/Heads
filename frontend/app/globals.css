@@ -84,7 +84,7 @@ h3 {
 }
 
 .container {
-  max-width: 1200px;
+  max-width: 1360px;
   margin: 0 auto;
   padding: 0 24px;
 }
@@ -586,23 +586,34 @@ td:not(:last-child) {
 
 /* Playground */
 
+/* Sized so the whole playground fits on one 16:9 screen without scrolling */
+.section-playground {
+  padding: 32px 0;
+}
+
+.section-playground .section-heading {
+  margin-bottom: 20px;
+}
+
 .playground {
   display: grid;
-  grid-template-columns: minmax(320px, 420px) 1fr;
+  grid-template-columns: minmax(300px, 1fr) minmax(300px, 1fr) minmax(0, 1.6fr);
   gap: 20px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .playground-controls {
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  padding: 22px;
+  gap: 16px;
+  padding: 18px;
+}
+
+.playground-reset {
+  margin-top: auto;
 }
 
 .playground-output {
-  position: sticky;
-  top: 80px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -718,6 +729,68 @@ td:not(:last-child) {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 0 0 1px var(--border-strong);
 }
 
+.picker {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 3px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+}
+
+.picker button {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px 4px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.picker button:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.picker button.active {
+  background: var(--surface-3);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 0 0 1px var(--border-strong);
+}
+
+.picker img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.picker span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker-players img {
+  width: 40px;
+  height: 44px;
+}
+
+/* Same height as a tile, so the grid doesn't jump when the players are picked */
+.picker-placeholder {
+  height: calc(6px + 44px + 4px + 1.6em + 4px);
+  font-size: 0.8rem;
+}
+
 .toggle {
   display: inline-flex;
   align-items: center;
@@ -798,6 +871,16 @@ td:not(:last-child) {
   color: var(--faint);
 }
 
+.slider-value .segmented {
+  margin-left: 6px;
+  padding: 2px;
+}
+
+.slider-value .segmented button {
+  padding: 2px 10px;
+  font-size: 0.8rem;
+}
+
 .slider-value .button {
   margin-left: 6px;
   min-width: 64px;
@@ -851,17 +934,6 @@ td:not(:last-child) {
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-.camera {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  margin: 0 -6px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-small);
-  background: var(--surface-2);
-}
-
 .callout {
   margin: 0;
   padding: 10px 12px;
@@ -896,7 +968,8 @@ td:not(:last-child) {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 480px;
+  /* Whatever height the rest of the playground leaves on screen */
+  height: clamp(320px, calc(100vh - 470px), 720px);
   overflow: auto;
 }
 
@@ -917,13 +990,6 @@ td:not(:last-child) {
   height: 100%;
   padding: 32px;
   object-fit: contain;
-}
-
-/* 1:1 grows to fit the render, scrolling only once it's taller than most of the window */
-.preview-actual {
-  height: auto;
-  min-height: 480px;
-  max-height: max(480px, 70vh);
 }
 
 .preview-actual img {
@@ -1024,6 +1090,20 @@ td:not(:last-child) {
 
 /* Responsive */
 
+@media (max-width: 1200px) {
+  .playground {
+    grid-template-columns: minmax(300px, 380px) 1fr;
+  }
+
+  .playground-output {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 80px;
+    align-self: start;
+  }
+}
+
 @media (max-width: 960px) {
   .hero {
     grid-template-columns: 1fr;
@@ -1035,17 +1115,14 @@ td:not(:last-child) {
   }
 
   .playground-output {
+    grid-column: auto;
+    grid-row: auto;
     position: static;
     order: -1;
   }
 
   .preview {
     height: 360px;
-  }
-
-  .preview-actual {
-    height: auto;
-    min-height: 360px;
   }
 }
 
@@ -1078,4 +1155,61 @@ td:not(:last-child) {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* View ball */
+
+.view-ball {
+  align-self: center;
+  overflow: visible;
+  touch-action: none;
+  user-select: none;
+}
+
+.view-ball.dragging,
+.view-ball.dragging .view-ball-region {
+  cursor: grabbing;
+}
+
+.view-ball-base {
+  fill: var(--surface-3);
+  stroke: var(--border-strong);
+}
+
+.view-ball-region {
+  /* Brighter toward the middle of the ball */
+  fill: #fff;
+  fill-opacity: calc(0.04 + 0.1 * var(--facing, 0));
+  stroke: var(--border-strong);
+  stroke-width: 0.75;
+  stroke-linejoin: round;
+  cursor: pointer;
+  transition: fill 0.1s ease;
+}
+
+.view-ball-region:focus {
+  outline: none;
+}
+
+.view-ball-region.hovered,
+.view-ball-region:focus-visible {
+  fill: var(--accent);
+  fill-opacity: 0.45;
+}
+
+.view-ball-region.current {
+  fill: var(--accent-strong);
+  fill-opacity: 0.75;
+}
+
+.view-ball-label {
+  fill: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: rgba(11, 13, 18, 0.7);
+  stroke-width: 3px;
 }

@@ -3,19 +3,18 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   DEFAULT_OPTIONS,
-  EXAMPLE_FLOODGATE_UUID,
   EXAMPLE_TARGET,
-  EXAMPLE_UUID,
   MAX_SIZE,
-  STEVE_TEXTURE_ID,
   defaultAngles,
   defaultSize,
+  effectiveHelmet,
+  helmetOptions,
   imageUrl,
   publicUrl,
   renderParts,
+  renderPath,
   supportsAngles,
   targetOfPath,
-  supportsHelmet,
   textureSize,
   type Family,
   type Helmet,
@@ -24,27 +23,23 @@ import {
   type Side,
 } from "@/lib/api";
 import { useDebounced, useOrigin } from "@/lib/hooks";
+import { ROUTE_FAMILIES, type RouteFamily } from "@/lib/routes";
 import { classifyTarget, describeTarget } from "@/lib/target";
 import { CopyButton } from "./CopyButton";
 import { Field, Segmented, Slider, Toggle } from "./Controls";
 import { PLAYGROUND_ID, usePlayground, wrapYaw } from "./PlaygroundContext";
+import { ViewBall } from "./ViewBall";
 
-const FAMILIES: { value: Family; label: string }[] = [
-  { value: "head", label: "Head" },
-  { value: "bust", label: "Bust" },
-  { value: "body", label: "Body" },
-  { value: "skull", label: "Skull" },
-  { value: "player", label: "Player" },
-  { value: "chibi", label: "Chibi" },
-  { value: "mini", label: "Mini" },
-  { value: "texture", label: "Texture" },
-];
+/** Flat renders, then 3D renders, then the rest. */
+const FAMILIES: Family[] = ["head", "bust", "body", "skull", "player", "chibi", "mini", "texture"];
 
-const HELMETS: { value: Helmet; label: string }[] = [
-  { value: "none", label: "None" },
-  { value: "overlay", label: "Overlay" },
-  { value: "helm", label: "Helm" },
-];
+const FAMILY_INFO = Object.fromEntries(ROUTE_FAMILIES.map((f) => [f.id, f])) as Record<Family, RouteFamily>;
+
+const HELMETS: Record<Helmet, { label: string; hint: string }> = {
+  none: { label: "None", hint: "Just the base skin layer." },
+  overlay: { label: "Overlay", hint: "The helmet layer drawn flat over the head." },
+  helm: { label: "Helm", hint: "The helmet layer scaled up around the head, like in-game." },
+};
 
 const SIDES: { value: Side; label: string }[] = [
   { value: "left", label: "Left" },
@@ -56,25 +51,113 @@ const PROJECTIONS: { value: Projection; label: string }[] = [
   { value: "isometric", label: "Isometric" },
 ];
 
-const QUICK_TARGETS: { label: string; target: string }[] = [
-  { label: "Technoblade", target: EXAMPLE_TARGET },
-  { label: "Scarsz", target: "Scarsz" },
-  { label: "Notch", target: "Notch" },
-  { label: "jeb_", target: "jeb_" },
-  { label: "UUID", target: EXAMPLE_UUID },
-  { label: "Bedrock player", target: EXAMPLE_FLOODGATE_UUID },
-  { label: "Texture ID", target: STEVE_TEXTURE_ID },
+/** Usernames of notable Minecraft YouTubers, checked against Mojang; the playground shows a random few. */
+const CREATORS = [
+  "Technoblade",
+  "Ph1LzA",
+  "WilburSoot",
+  "Ranboo",
+  "Quackity",
+  "Skeppy",
+  "BadBoyHalo",
+  "KarlJacobs",
+  "Fundy",
+  "jschlatt",
+  "fruitberries",
+  "CaptainPuffy",
+  "Punz",
+  "Purpled",
+  "awesamdude",
+  "Antfrost",
+  "Nihachu",
+  "Eret",
+  "HBomb94",
+  "Grian",
+  "MumboJumbo",
+  "xisumavoid",
+  "EthosLab",
+  "GoodTimeWithScar",
+  "iskall85",
+  "BdoubleO100",
+  "TangoTek",
+  "ImpulseSV",
+  "Keralis",
+  "Rendog",
+  "Welsknight",
+  "Zedaph",
+  "JoeHills",
+  "VintageBeef",
+  "Docm77",
+  "cubfan135",
+  "falsesymmetry",
+  "ZombieCleo",
+  "Stressmonster101",
+  "PearlescentMoon",
+  "GeminiTay",
+  "hypnotizd",
+  "xBCrafted",
+  "Jevin",
+  "Xephos",
+  "Honeydew",
+  "Lalna",
+  "Sjin",
+  "Sips_",
+  "Rythian",
+  "hannahxxrose",
+  "BebopVox",
+  "Nilesy",
+  "Strippin",
+  "Pedguin",
+  "InTheLittleWood",
+  "Smallishbeans",
+  "Smajor1995",
+  "SolidarityGaming",
+  "Pixlriffs",
+  "ilmango",
+  "SethBling",
+  "CaptainSparklez",
+  "AntVenom",
+  "LDShadowLady",
+  "shubble",
+  "Aphmau",
+  "Thinknoodles",
+  "popularmmos",
+  "SSundee",
+  "JeromeASF",
+  "BajanCanadian",
+  "Huahwi",
+  "kenadian",
+  "deadlox",
+  "stampylonghead",
+  "IballisticSquid",
+  "Vikkstar123",
+  "Lachlan",
+  "Woofless",
+  "PrestonPlayz",
+  "paulsoaresjr",
+  "CavemanFilms",
+  "Graser10",
+  "Mithzan",
+  "Biffa2001",
+  "Syndicate",
+  "Bashur",
 ];
 
-const ANGLE_PRESETS: { label: string; yaw: number | null; pitch: number | null }[] = [
-  { label: "Default", yaw: null, pitch: null },
-  { label: "Front", yaw: 0, pitch: 0 },
-  { label: "Left", yaw: 90, pitch: 0 },
-  { label: "Right", yaw: -90, pitch: 0 },
-  { label: "Back", yaw: 180, pitch: 15 },
-  { label: "Top-down", yaw: 0, pitch: 90 },
-  { label: "From below", yaw: -30, pitch: -30 },
-];
+const CREATOR_COUNT = 12;
+
+/** A random pick of creators, chosen after mounting since the page is prerendered; null until then. */
+function useRandomCreators(): string[] | null {
+  const [creators, setCreators] = useState<string[] | null>(null);
+  useEffect(() => {
+    const pool = [...CREATORS];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    setCreators(pool.slice(0, CREATOR_COUNT));
+  }, []);
+  return creators;
+}
 
 type Background = "dark" | "light" | "checker";
 /** Padding around the image in fit mode; matches .preview-fit img. */
@@ -86,8 +169,9 @@ const SPIN_STEP = 10;
 const SPIN_FRAME_MS = 50;
 
 export function Playground() {
-  const { target, setTarget, options, setOptions, setExampleTarget } = usePlayground();
+  const { target, setTarget, options, setOptions, exampleTarget, setExampleTarget } = usePlayground();
   const origin = useOrigin();
+  const creators = useRandomCreators();
   const [background, setBackground] = useState<Background>("checker");
   const [fit, setFit] = useState<Fit>("actual");
   const [spinning, setSpinning] = useState(false);
@@ -96,13 +180,18 @@ export function Playground() {
 
   const trimmed = target.trim();
   const kind = classifyTarget(trimmed);
-  const angled = supportsAngles(options.family);
+  /** Types whose side can be picked. */
+  const sided = supportsAngles(options.family);
+  /** The oblique skull is a fixed projection; angles would turn it into the isometric one. */
+  const angled = sided && !(options.family === "skull" && options.projection === "oblique");
+  const helmets = helmetOptions(options.family);
+  const helmet = effectiveHelmet(options);
   const angles = defaultAngles(options);
   const yaw = options.yaw ?? angles.yaw;
   const pitch = options.pitch ?? angles.pitch;
   const size = options.size ?? defaultSize(options.family);
 
-  const parts = renderParts(trimmed || EXAMPLE_TARGET, options);
+  const parts = renderParts(trimmed || EXAMPLE_TARGET, angled ? options : { ...options, yaw: null, pitch: null });
   const path = parts.target + parts.route + parts.size + parts.query;
   const url = publicUrl(path, origin);
   const spinFast = spinning && angled;
@@ -133,8 +222,21 @@ export function Playground() {
     }
   };
 
+  // Picking a side returns yaw to that side's default, so it shows as unpicked while yaw is custom
+  const sidePicker = (
+    <Segmented
+      label="Side"
+      value={angled && options.yaw !== null ? null : options.side}
+      options={SIDES}
+      onChange={(side) => {
+        setSpinning(false);
+        set({ side, yaw: null });
+      }}
+    />
+  );
+
   return (
-    <section id={PLAYGROUND_ID} className="section">
+    <section id={PLAYGROUND_ID} className="section section-playground">
       <div className="section-heading">
         <h2>Try it yourself</h2>
         <p>Pick a player and play with every render type and parameter. The URL updates as you go.</p>
@@ -151,65 +253,54 @@ export function Playground() {
               spellCheck={false}
               autoComplete="off"
             />
-            <div className="chips">
-              {QUICK_TARGETS.map((quick) => (
+            <div className="picker picker-players" role="radiogroup" aria-label="Example players">
+              {creators
+                ? creators.map((creator) => (
+                    <button
+                      key={creator}
+                      type="button"
+                      role="radio"
+                      aria-checked={creator.toLowerCase() === trimmed.toLowerCase()}
+                      className={creator.toLowerCase() === trimmed.toLowerCase() ? "active" : undefined}
+                      title={creator}
+                      onClick={() => setTarget(creator)}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={imageUrl(renderPath(creator, { ...DEFAULT_OPTIONS, family: "player", size: 64 }))} alt="" loading="lazy" />
+                      <span>{creator}</span>
+                    </button>
+                  ))
+                : Array.from({ length: CREATOR_COUNT }, (_, i) => <span key={i} className="picker-placeholder" aria-hidden />)}
+            </div>
+          </Field>
+
+          <Field label="Type" hint={FAMILY_INFO[options.family].description}>
+            <div className="picker" role="radiogroup" aria-label="Type">
+              {FAMILIES.map((family) => (
                 <button
-                  key={quick.label}
+                  key={family}
                   type="button"
-                  className={quick.target === trimmed ? "chip active" : "chip"}
-                  onClick={() => setTarget(quick.target)}
+                  role="radio"
+                  aria-checked={family === options.family}
+                  className={family === options.family ? "active" : undefined}
+                  onClick={() => set({ family })}
                 >
-                  {quick.label}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={imageUrl(renderPath(exampleTarget, { ...DEFAULT_OPTIONS, family, size: 64 }))} alt="" loading="lazy" />
+                  {FAMILY_INFO[family].title}
                 </button>
               ))}
             </div>
           </Field>
 
-          <Field label="Type">
-            <Segmented label="Type" value={options.family} options={FAMILIES} onChange={(family) => set({ family })} />
-          </Field>
-
-          {supportsHelmet(options.family) && (
-            <Field
-              label="Helmet layer"
-              hint={
-                {
-                  none: "Just the base skin layer.",
-                  overlay: "The helmet layer drawn flat over the head.",
-                  helm: "The helmet layer scaled up around the head, like in-game.",
-                }[options.helmet]
-              }
-            >
-              <Segmented label="Helmet layer" value={options.helmet} options={HELMETS} onChange={(helmet) => set({ helmet })} />
-            </Field>
-          )}
-
-          {options.family === "skull" && (
-            <>
-              <Field
-                label="Projection"
-                hint={
-                  options.projection === "oblique"
-                    ? "The front is drawn flat with the top and side receding diagonally."
-                    : "A true isometric view: the top, front and side are identical rhombi."
-                }
-              >
-                <Segmented
-                  label="Projection"
-                  value={options.projection}
-                  options={PROJECTIONS}
-                  onChange={(projection) => set({ projection })}
-                />
-              </Field>
-              <div className="field">
-                <Toggle checked={options.helm} onChange={(helm) => set({ helm })} label="Helmet layer" />
-              </div>
-            </>
-          )}
-
-          {angled && (
-            <Field label="Side" hint="Which of the player's sides the default camera shows.">
-              <Segmented label="Side" value={options.side} options={SIDES} onChange={(side) => set({ side })} />
+          {helmets.length > 0 && (
+            <Field label="Helmet layer" hint={HELMETS[helmet].hint}>
+              <Segmented
+                label="Helmet layer"
+                value={helmet}
+                options={helmets.map((value) => ({ value, label: HELMETS[value].label }))}
+                onChange={(helmet) => set({ helmet })}
+              />
             </Field>
           )}
 
@@ -225,72 +316,93 @@ export function Playground() {
             hint={
               options.family === "texture"
                 ? `Textures are scaled by whole multiples of 64, so this renders at ${textureSize(size)} px.`
-                : "Width of the image. Non-square renders keep their aspect ratio."
+                : "Width of the image."
             }
           />
 
-          {angled && (
-            <div className="camera">
-              <div className="field-header">
-                <span className="field-label">Camera</span>
-                <Toggle
-                  checked={spinning}
-                  onChange={(spin) => {
-                    setSpinning(spin);
-                    if (spin) spinStep();
-                  }}
-                  label="Spin"
-                />
-              </div>
-              <Slider
-                label="Yaw"
-                value={yaw}
-                min={-180}
-                max={180}
-                unit="°"
-                isDefault={options.yaw === null}
-                onChange={(v) => set({ yaw: v })}
-                onReset={() => set({ yaw: null })}
-                hint="0 faces the front, 90 the player's left side, 180 their back."
-              />
-              <Slider
-                label="Pitch"
-                value={pitch}
-                min={-90}
-                max={90}
-                step={0.5}
-                unit="°"
-                isDefault={options.pitch === null}
-                onChange={(v) => set({ pitch: v })}
-                onReset={() => set({ pitch: null })}
-                hint="0 is level, 90 looks straight down, negative looks up from below."
-              />
-              <div className="chips">
-                {ANGLE_PRESETS.map((preset) => (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    className={preset.yaw === options.yaw && preset.pitch === options.pitch ? "chip active" : "chip"}
-                    onClick={() => {
-                      setSpinning(false);
-                      set({ yaw: preset.yaw, pitch: preset.pitch });
-                    }}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </div>
-              {options.family === "skull" && options.projection === "oblique" && (options.yaw !== null || options.pitch !== null) && (
-                <p className="callout">
-                  The oblique skull is a fixed projection, so giving an angle renders it like <code>skull/isometric</code> instead.
-                </p>
-              )}
-            </div>
-          )}
+        </div>
 
+        <div className="panel playground-controls">
+          <div className="field-header">
+            <span className="field-label">View</span>
+            {angled && (
+              <Toggle
+                checked={spinning}
+                onChange={(spin) => {
+                  setSpinning(spin);
+                  if (spin) spinStep();
+                }}
+                label="Spin"
+              />
+            )}
+          </div>
+          {sided ? (
+            <>
+              {options.family === "skull" && (
+                <Field
+                  label="Projection"
+                  hint={
+                    options.projection === "oblique"
+                      ? "The front is drawn flat with the top and side receding diagonally. It's a fixed projection, so it has no camera angles."
+                      : "The top, front and side are drawn as identical rhombi."
+                  }
+                >
+                  <Segmented
+                    label="Projection"
+                    value={options.projection}
+                    options={PROJECTIONS}
+                    onChange={(projection) => set({ projection })}
+                  />
+                </Field>
+              )}
+              {angled ? (
+                <>
+                  <ViewBall
+                    yaw={yaw}
+                    pitch={pitch}
+                    onChange={(yaw, pitch) => {
+                      setSpinning(false);
+                      set({ yaw, pitch });
+                    }}
+                  />
+                  <Slider
+                    label="Yaw"
+                    value={yaw}
+                    min={-180}
+                    max={180}
+                    unit="°"
+                    isDefault={options.yaw === null}
+                    onChange={(v) => set({ yaw: v })}
+                    onReset={() => set({ yaw: null })}
+                    resetControl={sidePicker}
+                    hint={`Left and Right are the default angles, ${defaultAngles({ family: options.family, side: "left" }).yaw}° and ${defaultAngles({ family: options.family, side: "right" }).yaw}°.`}
+                  />
+                  <Slider
+                    label="Pitch"
+                    value={pitch}
+                    min={-90}
+                    max={90}
+                    step={0.5}
+                    unit="°"
+                    isDefault={options.pitch === null}
+                    onChange={(v) => set({ pitch: v })}
+                    onReset={() => set({ pitch: null })}
+                  />
+                </>
+              ) : (
+                <Field label="Side" hint="Which of the player's sides the skull shows.">
+                  {sidePicker}
+                </Field>
+              )}
+            </>
+          ) : (
+            <p className="field-hint">
+              {FAMILY_INFO[options.family].title} renders have a fixed view. Skull, Player and Chibi can be rendered from any angle.
+            </p>
+          )}
           <button
             type="button"
-            className="button button-ghost"
+            className="button button-ghost playground-reset"
             onClick={() => {
               setSpinning(false);
               setOptions({ ...DEFAULT_OPTIONS, family: options.family });
