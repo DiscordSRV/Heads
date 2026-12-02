@@ -108,6 +108,17 @@ export const ROUTE_FAMILIES: RouteFamily[] = [
     ],
   },
   {
+    id: "chibi",
+    title: "Chibi",
+    description: "A 3D render of the player in a chibi art style: a normal-size head on a 0.625× body.",
+    syntax: "chibi[/left|/right]",
+    notes: ["`left` (the default) shows the player's left side; `right` shows their right side.", "Supports camera angles."],
+    variants: [
+      { routes: ["chibi", "chibi/left"], caption: "Left (default).", options: opts({ family: "chibi" }) },
+      { routes: ["chibi/right"], caption: "Right.", options: opts({ family: "chibi", side: "right" }) },
+    ],
+  },
+  {
     id: "texture",
     title: "Texture",
     description:

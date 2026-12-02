@@ -29,6 +29,13 @@ The first two images should match.
 |:-------------------------------------------------------:|:-----------------------------------------------------------------:|:-------------------------------------------------------------------:|
 | ![](http://localhost:7070/Scarsz/player/64)<br>`player` | ![](http://localhost:7070/Scarsz/player/left/64)<br>`player/left` | ![](http://localhost:7070/Scarsz/player/right/64)<br>`player/right` |
 
+## Chibi
+The first two images should match.
+
+| Default                                               | `/left`                                                         | `/right`                                                          |
+|:-----------------------------------------------------:|:---------------------------------------------------------------:|:-----------------------------------------------------------------:|
+| ![](http://localhost:7070/Scarsz/chibi/64)<br>`chibi` | ![](http://localhost:7070/Scarsz/chibi/left/64)<br>`chibi/left` | ![](http://localhost:7070/Scarsz/chibi/right/64)<br>`chibi/right` |
+
 ## Texture
 | `texture`                                 |
 |:-----------------------------------------:|

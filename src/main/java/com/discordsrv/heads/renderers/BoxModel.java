@@ -37,7 +37,15 @@ final class BoxModel {
                  double x0, double y0, double z0,
                  double x1, double y1, double z1,
                  int u, int v, boolean mirror) {
-        addBox(base, tex,
+        addBase(tex, size(x0, x1), size(y0, y1), size(z0, z1), x0, y0, z0, x1, y1, z1, u, v, mirror);
+    }
+
+    /** Adds a box whose w×h×d texture is stretched over the given bounds, which can be any size. */
+    void addBase(BufferedImage tex, int w, int h, int d,
+                 double x0, double y0, double z0,
+                 double x1, double y1, double z1,
+                 int u, int v, boolean mirror) {
+        addBox(base, tex, w, h, d,
                 x0, y0, z0,
                 x1, y1, z1,
                 u, v, mirror, 0
@@ -48,11 +56,26 @@ final class BoxModel {
                     double x0, double y0, double z0,
                     double x1, double y1, double z1,
                     int u, int v, boolean mirror, double expand) {
-        addBox(overlay, tex,
+        addOverlay(tex, size(x0, x1), size(y0, y1), size(z0, z1), x0, y0, z0, x1, y1, z1, u, v, mirror, expand);
+    }
+
+    /**
+     * Adds an overlay box whose w×h×d texture is stretched over the given bounds. {@code expand} is in texture
+     * pixels, so it's stretched along with the box.
+     */
+    void addOverlay(BufferedImage tex, int w, int h, int d,
+                    double x0, double y0, double z0,
+                    double x1, double y1, double z1,
+                    int u, int v, boolean mirror, double expand) {
+        addBox(overlay, tex, w, h, d,
                 x0, y0, z0,
                 x1, y1, z1,
                 u, v, mirror, expand
         );
+    }
+
+    private static int size(double a, double b) {
+        return (int) Math.round(b - a);
     }
 
     /**
@@ -114,8 +137,8 @@ final class BoxModel {
     }
 
     /**
-     * Adds all 6 faces of a box, expanded by {@code e} on every side.
-     * UVs follow Minecraft's cube layout starting at (u, v), for a box of w×h×d texture pixels:
+     * Adds all 6 faces of a box, expanded by {@code e} texture pixels on every side (scaled per axis by how much
+     * the box is stretched). UVs follow Minecraft's cube layout starting at (u, v), for a box of w×h×d texture pixels:
      *
      * <pre>
      *            d     w     d     w
@@ -129,12 +152,12 @@ final class BoxModel {
      * If {@code mirror} is set, every face is flipped horizontally and the left/right faces are swapped,
      * turning a right limb's texture into a left limb's.
      */
-    private static void addBox(List<Face> faces, BufferedImage tex,
+    private static void addBox(List<Face> faces, BufferedImage tex, int w, int h, int d,
                                double x0, double y0, double z0, double x1, double y1, double z1,
                                int u, int v, boolean mirror, double e) {
-        int w = (int) Math.round(x1 - x0), h = (int) Math.round(y1 - y0), d = (int) Math.round(z1 - z0);
-        x0 -= e; y0 -= e; z0 -= e;
-        x1 += e; y1 += e; z1 += e;
+        double ex = e * (x1 - x0) / w, ey = e * (y1 - y0) / h, ez = e * (z1 - z0) / d;
+        x0 -= ex; y0 -= ey; z0 -= ez;
+        x1 += ex; y1 += ey; z1 += ez;
 
         int rightU = mirror ? u + d + w : u;
         int leftU  = mirror ? u : u + d + w;

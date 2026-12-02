@@ -35,6 +35,7 @@ const FAMILIES: { value: Family; label: string }[] = [
   { value: "body", label: "Body" },
   { value: "skull", label: "Skull" },
   { value: "player", label: "Player" },
+  { value: "chibi", label: "Chibi" },
   { value: "texture", label: "Texture" },
 ];
 

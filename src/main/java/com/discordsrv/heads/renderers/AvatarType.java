@@ -1,6 +1,7 @@
 package com.discordsrv.heads.renderers;
 
 import com.discordsrv.heads.Heads;
+import com.discordsrv.heads.renderers.PlayerRenderer.Proportions;
 import com.discordsrv.heads.renderers.SkullRenderer.Side;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,12 +25,15 @@ public enum AvatarType {
     SKULL_ISOMETRIC_RIGHT,
     SKULL_ISOMETRIC_RIGHT_HELM,
     PLAYER,
-    PLAYER_RIGHT;
+    PLAYER_RIGHT,
+    CHIBI,
+    CHIBI_RIGHT;
 
     /** Output width in px when the request doesn't give a size. Full players are tall and thin, so they get more. */
     public int defaultSize() {
         return switch (this) {
             case PLAYER, PLAYER_RIGHT -> 256;
+            case CHIBI, CHIBI_RIGHT -> 128;
             default -> Heads.DEFAULT_SIZE;
         };
     }
@@ -61,6 +65,8 @@ public enum AvatarType {
             case SKULL_ISOMETRIC_RIGHT_HELM -> skull(true, Side.RIGHT, true, yaw, pitch);
             case PLAYER                     -> new PlayerRenderer(PlayerRenderer.LEFT.with(yaw, pitch), slim);
             case PLAYER_RIGHT               -> new PlayerRenderer(PlayerRenderer.RIGHT.with(yaw, pitch), slim);
+            case CHIBI                      -> new PlayerRenderer(PlayerRenderer.LEFT.with(yaw, pitch), slim, Proportions.CHIBI);
+            case CHIBI_RIGHT                -> new PlayerRenderer(PlayerRenderer.RIGHT.with(yaw, pitch), slim, Proportions.CHIBI);
         };
     }
 

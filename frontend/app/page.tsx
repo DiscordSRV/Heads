@@ -1,5 +1,6 @@
 import {
   DEFAULT_OPTIONS,
+  DEFAULT_CHIBI_SIZE,
   DEFAULT_PLAYER_SIZE,
   DEFAULT_SIZE,
   EXAMPLE_FLOODGATE_UUID,
@@ -180,8 +181,8 @@ export default function Home() {
                     <code className="url-size">&lt;size&gt;</code>
                   </td>
                   <td>
-                    Width of the image in pixels, defaulting to <code>{DEFAULT_PLAYER_SIZE}</code> for <code>player</code>{" "}
-                    and <code>{DEFAULT_SIZE}</code> for everything else, and capped at <code>{MAX_SIZE}</code>.
+                    Width of the image in pixels, defaulting to <code>{DEFAULT_PLAYER_SIZE}</code> for <code>player</code>,{" "}
+                    <code>{DEFAULT_CHIBI_SIZE}</code> for <code>chibi</code> and <code>{DEFAULT_SIZE}</code> for everything else, and capped at <code>{MAX_SIZE}</code>.
                     Non-square images keep their aspect ratio. For <code>texture</code>, it&apos;s rounded to the nearest
                     multiple of <code>64</code>.
                   </td>
@@ -191,7 +192,7 @@ export default function Home() {
                     <code className="url-query">yaw</code>, <code className="url-query">pitch</code>
                   </td>
                   <td>
-                    Camera angles in degrees for the 3D types, <code>skull</code> and <code>player</code>. See{" "}
+                    Camera angles in degrees for the 3D types, <code>skull</code>, <code>player</code> and <code>chibi</code>. See{" "}
                     <a href="#camera">camera angles</a>.
                   </td>
                 </tr>
@@ -204,8 +205,8 @@ export default function Home() {
               transparent background.
             </li>
             <li>
-              <strong>Slim skins.</strong> Alex-model skins get 3 px wide arms in <code>bust</code>, <code>body</code> and{" "}
-              <code>player</code>. The model comes from the player&apos;s profile, or is detected from the texture.
+              <strong>Slim skins.</strong> Alex-model skins get 3 px wide arms in <code>bust</code>, <code>body</code>,{" "}
+              <code>player</code> and <code>chibi</code>. The model comes from the player&apos;s profile, or is detected from the texture.
             </li>
             <li>
               <strong>Unknown players.</strong> Usernames, Java UUIDs and texture IDs that don&apos;t exist return{" "}
@@ -229,7 +230,7 @@ export default function Home() {
           <div className="section-heading">
             <h2>Camera angles</h2>
             <p>
-              <code>skull</code> and <code>player</code> accept <code>yaw</code> and <code>pitch</code> query parameters, in
+              <code>skull</code>, <code>player</code> and <code>chibi</code> accept <code>yaw</code> and <code>pitch</code> query parameters, in
               degrees, to view the model from any angle.
             </p>
           </div>
@@ -290,6 +291,17 @@ export default function Home() {
                 <tr>
                   <td>
                     <code>player</code>
+                  </td>
+                  <td>
+                    <code>?yaw=35&amp;pitch=15</code>
+                  </td>
+                  <td>
+                    <code>?yaw=-35&amp;pitch=15</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>chibi</code>
                   </td>
                   <td>
                     <code>?yaw=35&amp;pitch=15</code>

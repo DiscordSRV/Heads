@@ -12,12 +12,12 @@ GET https://heads.discordsrv.com/<target>/<type>[/<size>][?yaw=<degrees>&pitch=<
 |----------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `<target>`     | A UUID (dashed or non-dashed), a username, or a texture ID. UUIDs are preferred; `username -> UUID` mappings are cached for one hour. See [offline UUIDs](#offline-uuids) for non-Mojang UUIDs.                                                              |
 | `<type>`       | One of the [image types](#image-types) below.                                                                                                                                                                                                                |
-| `<size>`       | Width of the resulting image in pixels, defaulting to `256` for `player` and `64` for everything else, and capped at `512`. Non-square images keep their aspect ratio. For `texture`, it's rounded to the nearest multiple of `64` (between `64` and `512`). |
-| `yaw`, `pitch` | Camera angles for 3D types (`skull` and `player`). See [camera angles](#camera-angles).                                                                                                                                                                      |
+| `<size>`       | Width of the resulting image in pixels, defaulting to `256` for `player`, `128` for `chibi` and `64` for everything else, and capped at `512`. Non-square images keep their aspect ratio. For `texture`, it's rounded to the nearest multiple of `64` (between `64` and `512`). |
+| `yaw`, `pitch` | Camera angles for 3D types (`skull`, `player` and `chibi`). See [camera angles](#camera-angles).                                                                                                                                                                      |
 
 All images are PNGs. `head` and `overlay` are RGB (no transparency); everything else is ARGB with a transparent background.
 
-Slim (Alex model) skins are rendered with 3px wide arms in `bust`, `body` and `player`. The model comes from the player's profile; when the target is a texture ID, it's detected from the texture instead.
+Slim (Alex model) skins are rendered with 3px wide arms in `bust`, `body`, `player` and `chibi`. The model comes from the player's profile; when the target is a texture ID, it's detected from the texture instead.
 
 ### Offline UUIDs
 
@@ -85,6 +85,20 @@ player[/left|/right]
 |:-------------------------------------------------------------------------------:|:--------------------------------------------------------------------------:|
 | ![](https://heads.discordsrv.com/Scarsz/player/64)<br>`player`<br>`player/left` | ![](https://heads.discordsrv.com/Scarsz/player/right/64)<br>`player/right` |
 
+### Chibi
+A 3D render of the player in a chibi art style: a normal-size head on a 0.625× body.
+
+```
+chibi[/left|/right]
+```
+
+- `left` (the default) shows the player's left side; `right` shows their right side.
+- Supports [camera angles](#camera-angles).
+
+|                                 Left (default)                                 |                                   Right                                   |
+|:------------------------------------------------------------------------------:|:-------------------------------------------------------------------------:|
+| ![](https://heads.discordsrv.com/Scarsz/chibi/64)<br>`chibi`<br>`chibi/left` | ![](https://heads.discordsrv.com/Scarsz/chibi/right/64)<br>`chibi/right` |
+
 ### Texture
 The raw texture sheet, without any processing.
 
@@ -93,7 +107,7 @@ The raw texture sheet, without any processing.
 | ![](https://heads.discordsrv.com/Scarsz/texture) |
 
 ## Camera angles
-`skull` and `player` accept `yaw` and `pitch` query parameters, in degrees, to view the model from any angle.
+`skull`, `player` and `chibi` accept `yaw` and `pitch` query parameters, in degrees, to view the model from any angle.
 
 | Parameter | Range         | Description                                                                                                                                                                                |
 |-----------|---------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -105,6 +119,7 @@ The raw texture sheet, without any processing.
 | Route             | `left` (default)          | `right`                    |
 |-------------------|---------------------------|----------------------------|
 | `player`          | `?yaw=35&pitch=15`        | `?yaw=-35&pitch=15`        |
+| `chibi`           | `?yaw=35&pitch=15`        | `?yaw=-35&pitch=15`        |
 | `skull/isometric` | `?yaw=45&pitch=35.26`\*   | `?yaw=-45&pitch=35.26`\*   |
 
 <sub>\* The exact isometric pitch is `atan(1/√2)` ≈ `35.2644°`; leave `pitch` out to use it.</sub>

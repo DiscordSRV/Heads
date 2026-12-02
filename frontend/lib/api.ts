@@ -6,6 +6,7 @@ export const PUBLIC_ORIGIN = "https://heads.discordsrv.com";
 
 export const DEFAULT_SIZE = 64;
 export const DEFAULT_PLAYER_SIZE = 256;
+export const DEFAULT_CHIBI_SIZE = 128;
 export const MAX_SIZE = 512;
 export const ISOMETRIC_PITCH = (Math.atan(1 / Math.SQRT2) * 180) / Math.PI; // ≈ 35.2644°
 
@@ -14,7 +15,7 @@ export const EXAMPLE_UUID = "b876ec32-e396-476b-a115-8438d83c67d4";
 export const EXAMPLE_FLOODGATE_UUID = "00000000-0000-0000-0009-01f64f65c7c3";
 export const STEVE_TEXTURE_ID = "9f954e93fe1640f47e916c26622eacf92fd4586371f5f07fd9a7ddedaf4";
 
-export type Family = "head" | "bust" | "body" | "skull" | "player" | "texture";
+export type Family = "head" | "bust" | "body" | "skull" | "player" | "chibi" | "texture";
 export type Helmet = "none" | "overlay" | "helm";
 export type Side = "left" | "right";
 export type Projection = "oblique" | "isometric";
@@ -47,7 +48,9 @@ export const DEFAULT_OPTIONS: RenderOptions = {
 
 /** The width a render gets when the size is left out. */
 export function defaultSize(family: Family): number {
-  return family === "player" ? DEFAULT_PLAYER_SIZE : DEFAULT_SIZE;
+  if (family === "player") return DEFAULT_PLAYER_SIZE;
+  if (family === "chibi") return DEFAULT_CHIBI_SIZE;
+  return DEFAULT_SIZE;
 }
 
 export function supportsHelmet(family: Family): boolean {
@@ -55,7 +58,7 @@ export function supportsHelmet(family: Family): boolean {
 }
 
 export function supportsAngles(family: Family): boolean {
-  return family === "skull" || family === "player";
+  return family === "skull" || family === "player" || family === "chibi";
 }
 
 /** The route after the target, e.g. "skull/isometric/right/helm". */
@@ -72,6 +75,8 @@ export function routePath(o: RenderOptions): string {
         .join("/");
     case "player":
       return o.side === "right" ? "player/right" : "player";
+    case "chibi":
+      return o.side === "right" ? "chibi/right" : "chibi";
     case "texture":
       return "texture";
   }
@@ -80,7 +85,7 @@ export function routePath(o: RenderOptions): string {
 /** The camera angles a skull or player route uses when neither angle is given. */
 export function defaultAngles(o: Pick<RenderOptions, "family" | "side">): { yaw: number; pitch: number } {
   const sign = o.side === "right" ? -1 : 1;
-  return o.family === "player" ? { yaw: 35 * sign, pitch: 15 } : { yaw: 45 * sign, pitch: ISOMETRIC_PITCH };
+  return o.family === "player" || o.family === "chibi" ? { yaw: 35 * sign, pitch: 15 } : { yaw: 45 * sign, pitch: ISOMETRIC_PITCH };
 }
 
 /** Rounds like the server does for texture sizes: to the nearest multiple of 64 between 64 and 512. */

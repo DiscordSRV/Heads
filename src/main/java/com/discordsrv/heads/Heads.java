@@ -107,6 +107,10 @@ public class Heads {
                     avatar("player/right", AvatarType.PLAYER_RIGHT);
                     avatar("player", AvatarType.PLAYER);
 
+                    avatar("chibi/left", AvatarType.CHIBI);
+                    avatar("chibi/right", AvatarType.CHIBI_RIGHT);
+                    avatar("chibi", AvatarType.CHIBI);
+
                     avatar("texture", null);
                 });
             });
